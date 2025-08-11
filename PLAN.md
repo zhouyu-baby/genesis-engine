@@ -1,7 +1,7 @@
 PLAN.md (v0.2 修订稿)
 项目代号： "Genesis Engine"
 核心目标 (Core Goal):
-创建一个极简的Web应用，支持中/英双语界面，允许用户输入“困境”和“灵感”，然后根据用户所在地区，调用最合适的AI模型，生成并展示一个短篇故事。
+创建一个极简的Web应用，允许用户输入“困境”和“灵感”，生成并展示一个短篇故事。
 
 技术选型 (Tech Stack):
 后端: Python (使用 Flask 框架)。
@@ -9,10 +9,7 @@ PLAN.md (v0.2 修订稿)
 前端: 原生 HTML, CSS, 和 JavaScript。
 
 AI模型:
-
-主模型 (国际): Google Gemini 2.5 Flash (通过API调用)。
-
-备用/中国区模型: 接入一个性能强劲的国产大模型API，例如 文心一言 (ERNIE Bot)、通义千问 (Tongyi Qianwen) 或 Kimi Chat (Moonshot AI)。
+中国区模型: deepseek
 
 依赖库与工具 (根据你的建议更新):
 
@@ -27,10 +24,8 @@ pytest + requests: 用于端到端测试。
 架构设计 (Architecture Design):
 AI模型抽象层 (Abstraction Layer): 这是解决多模型问题的核心。我们的主程序 app.py 不直接调用任何特定的AI API。相反，我们创建一个“AI服务”模块，它定义了一个通用的 generate_story 函数。
 
-我们会为每个AI模型创建一个独立的“提供者”（Provider）文件（如 gemini_provider.py, ernie_provider.py）。
-
-app.py 会根据用户的请求（例如，通过IP判断地区或用户语言选择）来决定调用哪个“提供者”。
-
+我们会为每个AI模型创建一个独立的“提供者”（Provider）文件
+app.py 
 好处： 这种设计让添加、切换或替换AI模型变得极其简单，主逻辑无需任何改动。我们可以使用像 LangChain 这样的库来更优雅地管理这个抽象层。
 
 文件结构 (File Structure v0.2):
@@ -42,7 +37,7 @@ app.py 会根据用户的请求（例如，通过IP判断地区或用户语言�
 |-- /providers         # AI模型抽象层
 |   |-- __init__.py
 |   |-- base_provider.py # 定义通用接口
-|   |-- gemini_provider.py # Gemini的实现
+|   |-- deepseeek_provider.py # Gemini的实现
 |   |-- ernie_provider.py  # 文心一言的实现 (或其他国产模型)
 |-- /templates
 |   |-- index.html     # 前端主页面 (将包含简单的中/英切换)
@@ -72,7 +67,3 @@ app.py 会根据用户的请求（例如，通过IP判断地区或用户语言�
 完成前后端连接，实现完整的“输入 -> 生成 -> 显示”流程。
 
 使用 pytest 和 requests 编写一个调用API的端到端测试，验证核心功能。
-
-[ ] 步骤五：(可选) 集成第二个AI模型
-
-在抽象层下实现一个国产大模型的“提供者”，并添加入口逻辑。

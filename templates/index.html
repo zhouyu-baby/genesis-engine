@@ -1,79 +1,269 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Genesis Engine</title>
+    <title>Genesis Engine - Final Version</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* 这里是一些非常简单的样式，让页面不那么丑 */
-        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; background-color: #f9f9f9; color: #333; }
-        h1 { color: #2c3e50; }
-        textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ccc; }
-        button { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
-        button:hover { background-color: #2980b9; }
-        #story-result { margin-top: 20px; padding: 20px; background-color: white; border-radius: 5px; border: 1px solid #ddd; }
-        /* --- 我们新增的动态效果 --- */
-    button {
-        transition: all 0.2s ease-in-out; /* 让所有变化在0.2秒内平滑发生 */
-    }
-    button:hover {
-        transform: scale(1.05); /* 鼠标悬停时，按钮放大5% */
-        box-shadow: 0px 5px 15px rgba(0,0,0,0.1); /* 添加一点阴影 */
-    }
-    #story-result {
-        opacity: 0; /* 默认是完全透明的 */
-        transform: translateY(20px); /* 默认稍微往下移动一点 */
-        transition: all 0.5s ease-in-out; /* 让所有变化在0.5秒内平滑发生 */
-    }
-    #story-result.visible {
-        opacity: 1; /* 当拥有.visible类时，完全不透明 */
-        transform: translateY(0); /* 移动回原位 */
-    }
-    /* --- 动态效果结束 --- */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
+        
+        body { font-family: 'Noto Serif SC', serif; background-color: #1a1a2e; color: #e0e0e0; overflow-x: hidden; }
+        .container { max-width: 800px; margin: 40px auto; padding: 40px; background: rgba(23, 23, 43, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; }
+        .input-area, .input-field { background-color: rgba(17, 17, 38, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease; width: 100%; padding: 1rem; border-radius: 0.5rem; }
+        .input-area:focus, .input-field:focus { border-color: #c792ea; box-shadow: 0 0 0 3px rgba(199, 146, 234, 0.2); outline: none; }
+        .primary-button { background: linear-gradient(45deg, #82aaff, #c792ea); text-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: all 0.3s ease; color: white; font-weight: bold; padding: 0.75rem 1.5rem; border-radius: 9999px; border: none; cursor: pointer; }
+        .primary-button:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 8px 25px rgba(199, 146, 234, 0.3); }
+        .primary-button:disabled { cursor: not-allowed; opacity: 0.5; }
+        .inspiration-card { background-color: rgba(17, 17, 38, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer; text-align: center; padding: 1rem; border-radius: 0.5rem; }
+        .inspiration-card:hover { transform: translateY(-5px); border-color: #c792ea; }
+        .inspiration-card.selected { transform: translateY(-5px) scale(1.05); border-color: #c792ea; box-shadow: 0 0 20px rgba(199, 146, 234, 0.3); background-color: rgba(199, 146, 234, 0.1); }
+        .progress-bar-container { width: 100%; height: 8px; background-color: rgba(17, 17, 38, 0.7); border-radius: 4px; margin-top: 10px; overflow: hidden; opacity: 0; transition: opacity 0.5s ease-in-out; max-height: 0; }
+        .progress-bar-container.visible { opacity: 1; max-height: 8px; }
+        .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #82aaff, #c792ea); border-radius: 4px; transition: width 1s linear; }
+        .menu-button { position: absolute; top: 20px; right: 20px; z-index: 100; background: none; border: none; cursor: pointer; padding: 10px; }
+        .menu-button .line { width: 24px; height: 2px; background-color: #e0e0e0; margin: 5px 0; transition: all 0.3s ease-in-out; }
+        .storage-panel { position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px; height: 100%; background: #1a1a2e; box-shadow: -10px 0 30px rgba(0,0,0,0.3); transition: right 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); z-index: 99; padding: 20px; padding-top: 60px; overflow-y: auto; }
+        .storage-panel.is-open { right: 0; }
+        .close-panel-button { position: absolute; top: 15px; right: 15px; font-size: 2.5rem; color: #e0e0e0; background: none; border: none; cursor: pointer; line-height: 1; }
+        .story-gallery { display: grid; grid-template-columns: 1fr; gap: 20px; perspective: 1000px; }
+        .story-card { background-color: transparent; width: 100%; height: 250px; cursor: pointer; }
+        .story-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .story-card.is-flipped .story-card-inner { transform: rotateY(180deg); }
+        .story-card-face { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .card-front { background: rgba(23, 23, 43, 0.8); align-items: flex-start; text-align: left; }
+        .card-back { background: rgba(30, 30, 63, 0.9); transform: rotateY(180deg); font-size: 0.9rem; overflow-y: auto; align-items: flex-start; text-align: left; white-space: pre-wrap; }
+        .length-selector { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .length-selector label { background-color: rgba(17, 17, 38, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 16px; border-radius: 9999px; cursor: pointer; transition: all 0.3s ease; }
+        .length-selector input[type="radio"] { display: none; }
+        .length-selector input[type="radio"]:checked + label { background-color: #c792ea; color: #1a1a2e; border-color: #c792ea; }
+        .form-step { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .form-step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body>
+<body class="antialiased">
 
-    <h1>Genesis Engine</h1>
-    <p>告诉我你的困境，并从你最爱的故事中汲取灵感，我将为你锻造一个全新的、属于你的英雄叙事。</p>
+    <div class="container">
+        <button id="menu-toggle-button" class="menu-button">
+            <div class="line"></div><div class="line"></div><div class="line"></div>
+        </button>
 
-    <div>
-        <label for="dilemma">你的困境 (Your Dilemma):</label>
-        <br>
-        <textarea id="dilemma" placeholder="例如：我害怕在会议上发言，担心自己说错话..."></textarea>
-    </div>
-
-    <div>
-        <label for="inspiration">你的灵感来源 (Your Inspiration):</label>
-        <br>
-        <textarea id="inspiration" placeholder="例如：《魔戒》、基督山伯爵、海贼王..."></textarea>
-    </div>
-
-    <button>开始锻造 (Forge My Story)</button>
-
-    <div id="story-result">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300 mb-2">Genesis Engine</h1>
+            <p class="text-gray-400">在此，投入你的困境与灵感，见证一次叙事的炼金。</p>
         </div>
 
+        <div id="input-wizard" class="space-y-8">
+            <div id="step-1" class="form-step"><label for="input-situation" class="block mb-2 text-lg text-gray-300">第一步：发生了什么？</label><textarea id="input-situation" rows="3" class="input-area" placeholder="例如：下周需要当众做一个重要的汇报..."></textarea><div class="text-right mt-4"><button data-next="2" class="primary-button">下一步 &rarr;</button></div></div>
+            <div id="step-2" class="form-step"><label for="input-thought" class="block mb-2 text-lg text-gray-300">第二步：当时，你脑海里闪过的第一个念头是？</label><input id="input-thought" type="text" class="input-field" placeholder="例如：我肯定会搞砸..."><div class="text-right mt-4"><button data-next="3" class="primary-button">下一步 &rarr;</button></div></div>
+            <div id="step-3" class="form-step"><label for="input-emotion" class="block mb-2 text-lg text-gray-300">第三步：这个念头让你产生了什么核心感受？</label><input id="input-emotion" type="text" class="input-field" placeholder="例如：焦虑、没自信..."><div class="text-right mt-4"><button data-next="4" class="primary-button">最后一步 &rarr;</button></div></div>
+            <div id="step-4" class="form-step"><label class="block mb-2 text-lg text-gray-300">选择或输入一个灵感宇宙</label><div id="inspiration-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4"></div><input id="inspiration-input" type="text" class="input-area" placeholder="或在此输入自定义灵感..."><div class="mt-6"><label class="block mb-2 text-lg text-gray-300 text-center">选择创作篇幅</label><div class="length-selector"><input type="radio" id="len-long" name="story_length" value="long" checked><label for="len-long">长篇故事</label><input type="radio" id="len-short" name="story_length" value="short"><label for="len-short">一句话创作</label></div></div></div>
+        </div>
+        
+        <div id="forge-button-container" class="text-center mt-10" style="display: none;"><button id="forge-button" class="primary-button text-lg shadow-lg"><span>开始锻造</span></button></div>
+        
+        <div id="loading-area" class="text-center mt-4" style="display: none;">
+            <p id="loading-text" class="text-gray-400 mb-2"></p>
+            <div id="progress-container" class="progress-bar-container"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+        
+        <div id="main-result-area" class="min-h-[50px]"></div>
+    </div>
+
+    <div id="storage-panel" class="storage-panel">
+        <button id="close-panel-button" class="close-panel-button">&times;</button>
+        <h2 class="text-2xl font-bold mb-6 text-center">我的故事典藏</h2>
+        <div id="story-gallery" class="story-gallery"></div>
+    </div>
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden"></div>
+
     <script>
-        // 我们未来的魔法（JavaScript代码）将写在这里
-        // 1. 选中我们需要的页面元素
-        const forgeButton = document.querySelector('button');
-        const dilemmaTextarea = document.querySelector('#dilemma');
-        const inspirationTextarea = document.querySelector('#inspiration');
+        document.addEventListener('DOMContentLoaded', () => {
+            const steps = document.querySelectorAll('.form-step');
+            const nextButtons = document.querySelectorAll('[data-next]');
+            const forgeButtonContainer = document.querySelector('#forge-button-container');
+            const forgeButton = document.querySelector('#forge-button');
+            const storyGallery = document.querySelector('#story-gallery');
+            const menuToggleButton = document.querySelector('#menu-toggle-button');
+            const storagePanel = document.querySelector('#storage-panel');
+            const closePanelButton = document.querySelector('#close-panel-button');
+            const overlay = document.querySelector('#overlay');
+            const loadingArea = document.querySelector('#loading-area');
+            const loadingText = document.querySelector('#loading-text');
+            const progressContainer = document.querySelector('#progress-container');
+            const progressBar = document.querySelector('#progress-bar');
+            const mainResultArea = document.querySelector('#main-result-area');
+            const situationInput = document.querySelector('#input-situation');
+            const thoughtInput = document.querySelector('#input-thought');
+            const emotionInput = document.querySelector('#input-emotion');
+            const inspirationInput = document.querySelector('#inspiration-input');
+            const inspirationGrid = document.querySelector('#inspiration-grid');
 
-        // 2. 给“开始锻造”按钮添加一个“点击”事件监听器
-        forgeButton.addEventListener('click', () => {
-            // 3. 当按钮被点击时，获取两个输入框的当前内容
-            const dilemma = dilemmaTextarea.value;
-            const inspiration = inspirationTextarea.value;
+            let stories = JSON.parse(localStorage.getItem('genesis_stories')) || [];
+            let progressInterval = null;
+            let loadingTextInterval = null;
+            let currentStep = 0;
 
-            // 4. 在浏览器的“开发者控制台”里打印出这些内容，进行验证
-            console.log("按钮被点击了！");
-            console.log("用户的困境是:", dilemma);
-            console.log("用户的灵感是:", inspiration);
-            document.querySelector('#story-result').classList.add('visible');
+            function saveStories() { localStorage.setItem('genesis_stories', JSON.stringify(stories)); }
+
+function createStoryCard(storyData) {
+                const card = document.createElement('div');
+                card.className = 'story-card';
+                
+                const cardInner = document.createElement('div');
+                cardInner.className = 'story-card-inner';
+
+                const cardFront = document.createElement('div');
+                cardFront.className = 'story-card-face card-front';
+                
+                // ★★★ 这里是核心修改 ★★★
+                // 我们在卡片正面加上了第四条语句：“灵感”
+                cardFront.innerHTML = `
+                    <div class="w-full text-left">
+                        <p class="text-xs text-gray-400">情景:</p>
+                        <p class="font-normal text-sm mb-2 truncate" title="${storyData.situation}">${storyData.situation}</p>
+                        <p class="text-xs text-gray-400">念头:</p>
+                        <p class="font-normal text-sm mb-2 truncate" title="${storyData.thought}">${storyData.thought}</p>
+                        <p class="text-xs text-gray-400">感受:</p>
+                        <p class="font-normal text-sm mb-2 truncate" title="${storyData.emotion}">${storyData.emotion}</p>
+                        <p class="text-xs text-gray-400">灵感:</p>
+                        <p class="font-normal text-sm truncate" title="${storyData.inspiration}">${storyData.inspiration}</p>
+                    </div>
+                    <div class="absolute bottom-4 text-xs text-gray-500">(点击翻转查看故事)</div>
+                `;
+
+                const cardBack = document.createElement('div');
+                cardBack.className = 'story-card-face card-back';
+                cardBack.textContent = storyData.story;
+
+                cardInner.appendChild(cardFront);
+                cardInner.appendChild(cardBack);
+                card.appendChild(cardInner);
+
+                card.addEventListener('click', () => {
+                    card.classList.toggle('is-flipped');
+                });
+
+                storyGallery.prepend(card);
+            }
+
+            function loadStories() {
+                storyGallery.innerHTML = '';
+                stories.forEach(storyData => createStoryCard(storyData));
+            }
+
+            function goToStep(stepIndex) {
+                steps.forEach((step, index) => step.classList.toggle('active', index === stepIndex));
+                forgeButtonContainer.style.display = (stepIndex === steps.length - 1) ? 'block' : 'none';
+            }
+
+            nextButtons.forEach(button => {
+                button.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    const nextStepIndex = parseInt(button.dataset.next, 10) - 1;
+                    goToStep(nextStepIndex);
+                });
+            });
+
+            const inspirations = ["克鲁苏神话", "中国神话", "幽默风格", "网络热梗"];
+            inspirations.forEach(text => {
+                const card = document.createElement('div');
+                card.className = 'inspiration-card';
+                card.textContent = text;
+                inspirationGrid.appendChild(card);
+            });
+
+            const inspirationCards = document.querySelectorAll('.inspiration-card');
+            inspirationCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    inspirationCards.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    inspirationInput.value = card.textContent.trim();
+                });
+            });
+
+            function togglePanel() {
+                storagePanel.classList.toggle('is-open');
+                overlay.classList.toggle('hidden');
+            }
+
+            menuToggleButton.addEventListener('click', togglePanel);
+            closePanelButton.addEventListener('click', togglePanel);
+            overlay.addEventListener('click', togglePanel);
+
+            forgeButton.addEventListener('click', async () => {
+                const storyLength = document.querySelector('input[name="story_length"]:checked').value;
+                const payload = {
+                    situation: situationInput.value.trim(),
+                    thought: thoughtInput.value.trim(),
+                    emotion: emotionInput.value.trim(),
+                    inspiration: inspirationInput.value.trim(),
+                    length: storyLength
+                };
+
+                if (!payload.situation || !payload.thought || !payload.emotion || !payload.inspiration) {
+                    alert("请确保所有步骤都已填写。");
+                    return;
+                }
+                
+                forgeButton.disabled = true;
+                mainResultArea.innerHTML = '';
+                loadingArea.style.display = 'block';
+                progressContainer.classList.add('visible');
+                progressBar.style.width = '0%';
+                
+                const loadingMessages = ["我听到了你的心声...", "正在连接宇宙的灵感...", "炼金阵正在启动..."];
+                let msgIndex = 0;
+                loadingText.textContent = loadingMessages[msgIndex];
+                loadingTextInterval = setInterval(() => {
+                    msgIndex = (msgIndex + 1) % loadingMessages.length;
+                    loadingText.textContent = loadingMessages[msgIndex];
+                }, 3000);
+
+                let width = 0;
+                progressInterval = setInterval(() => {
+                    if (width < 90) { width += 1; progressBar.style.width = width + '%'; } 
+                    else { clearInterval(progressInterval); }
+                }, 180);
+
+                try {
+                    const response = await fetch('/generate-story', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    
+                    if (data.story) {
+                        mainResultArea.innerHTML = `<div class="p-6 bg-white/5 rounded-lg border border-white/10">${data.story.replace(/\n/g, '<br>')}</div>`;
+                        const newStory = { ...payload, story: data.story };
+                        stories.unshift(newStory);
+                        saveStories();
+                        loadStories();
+                    } else {
+                        mainResultArea.innerHTML = `<p>发生错误：${data.error || "未知问题"}</p>`;
+                    }
+                } catch (error) {
+                    console.error("Fetch Error:", error);
+                    mainResultArea.innerHTML = "<p>连接服务器失败，请检查网络或终端日志。</p>";
+                } finally {
+                    clearInterval(progressInterval);
+                    clearInterval(loadingTextInterval);
+                    progressBar.style.transition = 'width 0.5s ease-in-out';
+                    progressBar.style.width = '100%';
+                    
+                    setTimeout(() => {
+                        loadingArea.style.display = 'none';
+                        progressContainer.classList.remove('visible');
+                        forgeButton.disabled = false;
+                    }, 500);
+                }
+            });
+            
+            goToStep(0);
+            loadStories();
         });
     </script>
-
 </body>
 </html>
