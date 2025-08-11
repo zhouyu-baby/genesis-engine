@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Engine</title>
+    <style>
+        /* 这里是一些非常简单的样式，让页面不那么丑 */
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; background-color: #f9f9f9; color: #333; }
+        h1 { color: #2c3e50; }
+        textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #ccc; }
+        button { background-color: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #2980b9; }
+        #story-result { margin-top: 20px; padding: 20px; background-color: white; border-radius: 5px; border: 1px solid #ddd; }
+        /* --- 我们新增的动态效果 --- */
+    button {
+        transition: all 0.2s ease-in-out; /* 让所有变化在0.2秒内平滑发生 */
+    }
+    button:hover {
+        transform: scale(1.05); /* 鼠标悬停时，按钮放大5% */
+        box-shadow: 0px 5px 15px rgba(0,0,0,0.1); /* 添加一点阴影 */
+    }
+    #story-result {
+        opacity: 0; /* 默认是完全透明的 */
+        transform: translateY(20px); /* 默认稍微往下移动一点 */
+        transition: all 0.5s ease-in-out; /* 让所有变化在0.5秒内平滑发生 */
+    }
+    #story-result.visible {
+        opacity: 1; /* 当拥有.visible类时，完全不透明 */
+        transform: translateY(0); /* 移动回原位 */
+    }
+    /* --- 动态效果结束 --- */
+    </style>
+</head>
+<body>
+
+    <h1>Genesis Engine</h1>
+    <p>告诉我你的困境，并从你最爱的故事中汲取灵感，我将为你锻造一个全新的、属于你的英雄叙事。</p>
+
+    <div>
+        <label for="dilemma">你的困境 (Your Dilemma):</label>
+        <br>
+        <textarea id="dilemma" placeholder="例如：我害怕在会议上发言，担心自己说错话..."></textarea>
+    </div>
+
+    <div>
+        <label for="inspiration">你的灵感来源 (Your Inspiration):</label>
+        <br>
+        <textarea id="inspiration" placeholder="例如：《魔戒》、基督山伯爵、海贼王..."></textarea>
+    </div>
+
+    <button>开始锻造 (Forge My Story)</button>
+
+    <div id="story-result">
+        </div>
+
+    <script>
+        // 我们未来的魔法（JavaScript代码）将写在这里
+        // 1. 选中我们需要的页面元素
+        const forgeButton = document.querySelector('button');
+        const dilemmaTextarea = document.querySelector('#dilemma');
+        const inspirationTextarea = document.querySelector('#inspiration');
+
+        // 2. 给“开始锻造”按钮添加一个“点击”事件监听器
+        forgeButton.addEventListener('click', () => {
+            // 3. 当按钮被点击时，获取两个输入框的当前内容
+            const dilemma = dilemmaTextarea.value;
+            const inspiration = inspirationTextarea.value;
+
+            // 4. 在浏览器的“开发者控制台”里打印出这些内容，进行验证
+            console.log("按钮被点击了！");
+            console.log("用户的困境是:", dilemma);
+            console.log("用户的灵感是:", inspiration);
+            document.querySelector('#story-result').classList.add('visible');
+        });
+    </script>
+
+</body>
+</html>
